@@ -11,6 +11,7 @@ import (
 	"image/color"
 	"image/jpeg"
 	"image/png"
+	"log/slog"
 	"math"
 	"os"
 	"path/filepath"
@@ -18,6 +19,7 @@ import (
 	"testing"
 
 	image "github.com/spatie/image-go"
+	imageoptimizer "github.com/spatie/image-optimizer-go"
 	"golang.org/x/image/font/gofont/goregular"
 )
 
@@ -419,6 +421,36 @@ func TestCustomDriverAndOptimizer(t *testing.T) {
 	if err = i.Save(filepath.Join(t.TempDir(), "out.png")); !errors.Is(err, sentinel) {
 		t.Fatalf("optimizer error = %v", err)
 	}
+}
+
+type greenBorderOptimizer struct{}
+
+func (greenBorderOptimizer) Name() string                          { return "green-border" }
+func (greenBorderOptimizer) CanHandle(i imageoptimizer.Image) bool { return i.Extension() == "png" }
+func (greenBorderOptimizer) Optimize(ctx context.Context, file imageoptimizer.Image, _ *slog.Logger) error {
+	i, err := image.Load(ctx, file.Path())
+	if err != nil {
+		return err
+	}
+	return i.Border(1, image.BorderExpand, "00ff00").Save("")
+}
+
+func TestReleasedOptimizerChain(t *testing.T) {
+	chain := imageoptimizer.NewChain(greenBorderOptimizer{})
+	chain.Throws = true
+	i := pattern(t).Optimize().Width(6).OptimizeWith(chain)
+	path := filepath.Join(t.TempDir(), "optimized.png")
+	if err := i.Save(path); err != nil {
+		t.Fatal(err)
+	}
+	output, err := image.Load(context.Background(), path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	size(t, output, 8, 6)
+	pixel(t, output, 0, 0, [4]byte{0, 255, 0, 255})
+	// The optimizer changes the encoded destination, not the working image.
+	size(t, i, 6, 4)
 }
 
 func Example() {
