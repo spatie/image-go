@@ -19,7 +19,10 @@ jobs:
           go-version: '1.27.x'
           cache: false
       - uses: mfinelli/setup-imagemagick@v8
-        if: runner.os != 'Windows'
+        if: runner.os == 'macOS'
+      - name: Install ImageMagick on Linux
+        if: runner.os == 'Linux'
+        run: bash scripts/install-imagemagick-linux.sh
       - name: Install ImageMagick on Windows
         if: runner.os == 'Windows'
         shell: pwsh
