@@ -1,3 +1,5 @@
-module github.com/spatie/package-skeleton-go
+module github.com/spatie/image-go
 
 go 1.27
+
+require golang.org/x/image v0.48.0
