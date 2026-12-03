@@ -41,7 +41,7 @@ func thumbnail(ctx context.Context) error {
 }
 ```
 
-Manipulations run in call order. The first error is returned by `Err`, `Save` or a reader. Use `WithDriver` to replace command execution and `OptimizeWith` for a custom optimizer. Instances are mutable, so use `Clone` before editing a shared source.
+All image manipulation methods can be chained. Every manipulation you call will be applied. To save the image in a different format, change the output path's extension.
 
 See the [documentation](https://spatie.be/docs/image-go/v1/introduction).
 

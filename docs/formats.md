@@ -18,6 +18,6 @@ The following image formats can be encoded by the package when your ImageMagick 
 | TIFF | Requires TIFF delegates |
 | BMP | Bitmap output |
 
-Run `magick -list format` to check your installation. Delegate or policy failures are returned as errors, never silently converted to another format.
+Run `magick -list format` to check your installation.
 
-Loading uses the first frame of an animated or multipage image. Unlike PHP's Imagick driver, this port does not preserve animations. EXIF orientation is applied automatically, including mirror transforms. Metadata supported by ImageMagick is retained in the working MIFF representation, but output metadata depends on the chosen encoder and optimizer.
+Loading uses the first frame of an animated or multipage image. Unlike PHP's Imagick driver, Go does not preserve animations. EXIF orientation is applied automatically.

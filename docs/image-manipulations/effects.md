@@ -8,7 +8,9 @@ weight: 6
 The `Blur` method blurs the image. It accepts a value between `0` and `100`:
 
 ```go
-photo.Blur(50)
+func blur(photo *image.Image) error {
+    return photo.Blur(50).Err()
+}
 ```
 
 ## Pixelate
@@ -16,7 +18,9 @@ photo.Blur(50)
 The `Pixelate` method pixelates the image. It accepts a block scale between `0` and `100`. Zero leaves the image unchanged:
 
 ```go
-photo.Pixelate(50)
+func pixelate(photo *image.Image) error {
+    return photo.Pixelate(50).Err()
+}
 ```
 
 ## Greyscale
@@ -24,7 +28,9 @@ photo.Pixelate(50)
 The `Greyscale` method converts the image to greyscale:
 
 ```go
-photo.Greyscale()
+func greyscale(photo *image.Image) error {
+    return photo.Greyscale().Err()
+}
 ```
 
 ## Sepia
@@ -32,7 +38,9 @@ photo.Greyscale()
 The `Sepia` method adds a sepia filter:
 
 ```go
-photo.Sepia()
+func sepia(photo *image.Image) error {
+    return photo.Sepia().Err()
+}
 ```
 
 ## Sharpen
@@ -40,7 +48,9 @@ photo.Sepia()
 The `Sharpen` method sharpens the image. It accepts a value between `0` and `100`. Zero leaves the image unchanged:
 
 ```go
-photo.Sharpen(40)
+func sharpen(photo *image.Image) error {
+    return photo.Sharpen(40).Err()
+}
 ```
 
 Effects are applied immediately in call order. The image dimensions remain unchanged.

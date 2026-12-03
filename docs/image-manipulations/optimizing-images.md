@@ -12,7 +12,9 @@ Optimization is performed by the released [spatie/image-optimizer-go](https://gi
 To shave off some kilobytes, call `Optimize` before saving:
 
 ```go
-return photo.Optimize().Save("example-optimized.jpg")
+func optimize(photo *image.Image) error {
+    return photo.Optimize().Save("example-optimized.jpg")
+}
 ```
 
 No matter where or how many times you call `Optimize` in the chain, it runs once after the final encoding on each `Save`. In-memory `Encode` and `Base64` do not run file optimizers.
@@ -27,14 +29,14 @@ import (
     imageoptimizer "github.com/spatie/image-optimizer-go"
 )
 
-chain := imageoptimizer.NewChain(
-    imageoptimizer.Jpegoptim.WithOptions("--strip-all", "--all-progressive", "-m85"),
-)
-chain.Timeout = 90 * time.Second
-chain.Throws = true
-return photo.OptimizeWith(chain).Save("")
+func optimize(photo *image.Image) error {
+    chain := imageoptimizer.NewChain(
+        imageoptimizer.Jpegoptim.WithOptions("--strip-all", "--all-progressive", "-m85"),
+    )
+    chain.Timeout = 90 * time.Second
+    chain.Throws = true
+    return photo.OptimizeWith(chain).Save("")
+}
 ```
 
-The path is the final encoded destination file. The image's context carries cancellation. The default chain uses a 60-second timeout per tool and logs tool failures while continuing. Set `Throws = true` to return those failures, or use `OnError` for custom handling. Parent context cancellation always returns an error.
-
-Repeated `OptimizeWith` calls replace the previous optimizer. Optimizer failures are returned from `Save`, but the encoded destination may already exist. Set the optimizer to `nil` to disable it.
+The default timeout is 60 seconds per optimizer. Adjusting this may be necessary when working with large images. Set `Throws = true` to return optimizer failures instead of logging and continuing.

@@ -7,8 +7,12 @@ weight: 2
 
 The width and height of the image can be modified by calling `Width` and `Height` with the desired dimensions in pixels. Both preserve the original aspect ratio by default:
 
+### Example usage
+
 ```go
-return photo.Width(250).Height(250).Save("")
+func resize(photo *image.Image) error {
+    return photo.Width(250).Height(250).Save("")
+}
 ```
 
 To prevent enlargement, pass `image.PreserveAspectRatio, image.DoNotUpsize` as constraints.
@@ -18,18 +22,21 @@ To prevent enlargement, pass `image.PreserveAspectRatio, image.DoNotUpsize` as c
 To resize both height and width at the same time, use `Resize`. Without constraints it stretches to exact dimensions:
 
 ```go
-photo.Resize(250, 200)
-photo.Resize(250, 200, image.PreserveAspectRatio)
+func resize(photo *image.Image) error {
+    return photo.Resize(250, 200).Err()
+}
 ```
 
-`DoNotUpsize` prevents enlargement. Dimensions must be positive. Passing an explicit constraint list replaces the default constraints on `Width` and `Height`.
+Pass `image.PreserveAspectRatio` to retain the aspect ratio, or `image.DoNotUpsize` to prevent enlargement.
 
 ## Fit
 
 The `Fit` method fits the image within the given width and height using a fit method:
 
 ```go
-photo.Fit(image.Contain, 450, 150)
+func fit(photo *image.Image) error {
+    return photo.Fit(image.Contain, 450, 150).Err()
+}
 ```
 
 #### `image.Contain`
@@ -57,7 +64,9 @@ Resizes to fill the boundaries and crops excess image data from the center. The 
 Like Contain, centered on a canvas of the requested dimensions. Unlike Fill, it enlarges small images. Use `Background` to select the fill color:
 
 ```go
-photo.Background("#ff5733").Fit(image.FillMax, 497, 290)
+func fill(photo *image.Image) error {
+    return photo.Background("#ff5733").Fit(image.FillMax, 497, 290).Err()
+}
 ```
 
 A zero Fit dimension keeps the corresponding original dimension. Negative dimensions are rejected. To resize the canvas relatively, use `ResizeCanvas` separately.
@@ -66,32 +75,44 @@ A zero Fit dimension keeps the corresponding original dimension. Negative dimens
 
 The `Crop` method crops to the given dimensions. Use a position to select which part to keep:
 
+### Example usage
+
 ```go
-photo.Crop(250, 250, image.TopRight)
+func crop(photo *image.Image) error {
+    return photo.Crop(250, 250, image.TopRight).Err()
+}
 ```
 
 Positions are `TopLeft`, `Top`, `TopRight`, `Left`, `Center`, `Right`, `BottomLeft`, `Bottom` and `BottomRight`. Requested dimensions are clamped to the original size.
 
 ## Focal crop
 
-`FocalCrop` crops around a center in **pixels**, following the current PHP source rather than its outdated percentage description:
+The `FocalCrop` method crops around an exact position. The center coordinates are in pixels:
 
 ```go
-photo.FocalCrop(250, 250, 600, 400)
+func focalCrop(photo *image.Image) error {
+    return photo.FocalCrop(250, 250, 600, 400).Err()
+}
 ```
 
 The crop is clamped to the image bounds. `FocalCropAndResize` instead takes center coordinates in **percent**, from `0` to `100`. It crops to the target aspect ratio around that point and then resizes:
 
 ```go
-photo.FocalCropAndResize(400, 300, 75, 25)
+func focalCropAndResize(photo *image.Image) error {
+    return photo.FocalCropAndResize(400, 300, 75, 25).Err()
+}
 ```
 
 ## Manual crop
 
 `ManualCrop` crops a specific area with pixel offsets:
 
+### Example usage
+
 ```go
-photo.ManualCrop(600, 400, 20, 620)
+func manualCrop(photo *image.Image) error {
+    return photo.ManualCrop(600, 400, 20, 620).Err()
+}
 ```
 
 Rectangles outside the source image return an error instead of creating transparent or padded pixels.
