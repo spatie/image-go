@@ -13,16 +13,19 @@ For all the examples in this documentation we'll use this photo of New York:
 
 ![Example image](../images/example.jpg)
 
-The examples below assume you have loaded an image and checked the error:
+Load an image, apply manipulations and return the save error to your caller:
 
 ```go
-photo, err := image.Load(ctx, "example.jpg")
-if err != nil {
-    return err
+func thumbnail(ctx context.Context) error {
+    photo, err := image.Load(ctx, "example.jpg")
+    if err != nil {
+        return err
+    }
+    return photo.Fit(image.Crop, 400, 400).Save("thumbnail.jpg")
 }
 ```
 
-Import `github.com/spatie/image-go` as `image`. Pass a `context.Context` as `ctx` to propagate cancellation to image processing and optimization.
+Import `context` and `github.com/spatie/image-go`. Pass the caller's context to propagate cancellation to image processing and optimization. The examples below start with a loaded `photo` and belong inside a function returning `error`.
 
 ### Sepia and blur
 

@@ -32,11 +32,13 @@ import (
     "github.com/spatie/image-go"
 )
 
-photo, err := image.Load(context.Background(), "example.jpg")
-if err != nil {
-    return err
+func thumbnail(ctx context.Context) error {
+    photo, err := image.Load(ctx, "example.jpg")
+    if err != nil {
+        return err
+    }
+    return photo.Fit(image.Crop, 400, 400).Quality(85).Save("thumbnail.jpg")
 }
-return photo.Fit(image.Crop, 400, 400).Quality(85).Save("thumbnail.jpg")
 ```
 
 Manipulations run in call order. The first error is returned by `Err`, `Save` or a reader. Use `WithDriver` to replace command execution and `OptimizeWith` for a custom optimizer. Instances are mutable, so use `Clone` before editing a shared source.
