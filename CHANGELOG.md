@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.1.1
+
+- Bound inherited output-pipe waits when an ImageMagick delegate outlives its parent process, including after context cancellation.
+- Add regression coverage and document process lifetime limits.
+
 ## v0.1.0
 
 - Initial Go port of Spatie Image with ImageMagick 7 execution.

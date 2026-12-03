@@ -8,7 +8,7 @@ weight: 3
 Requires Go 1.27 or newer. You can install this package using:
 
 ```sh
-go get github.com/spatie/image-go@v0.1.0
+go get github.com/spatie/image-go@v0.1.1
 ```
 
 ## Installing ImageMagick

@@ -14,14 +14,46 @@ import (
 	"log/slog"
 	"math"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	image "github.com/spatie/image-go"
 	imageoptimizer "github.com/spatie/image-optimizer-go"
 	"golang.org/x/image/font/gofont/goregular"
 )
+
+func TestMagickDriverBoundsInheritedPipes(t *testing.T) {
+	executable, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("IMAGE_DRIVER_HELPER", "parent")
+	start := time.Now()
+	_, err = (image.MagickDriver{Binary: executable}).Execute(t.Context(), nil, "-test.run=^TestMagickDriverProcess$")
+	if !errors.Is(err, exec.ErrWaitDelay) || time.Since(start) > 4*time.Second {
+		t.Fatalf("inherited pipes: error %v after %v", err, time.Since(start))
+	}
+}
+
+func TestMagickDriverProcess(t *testing.T) {
+	switch os.Getenv("IMAGE_DRIVER_HELPER") {
+	case "parent":
+		child := exec.Command(os.Args[0], "-test.run=^TestMagickDriverProcess$")
+		child.Env = append(os.Environ(), "IMAGE_DRIVER_HELPER=child", "GORACE=atexit_sleep_ms=0")
+		child.Stdout, child.Stderr = os.Stdout, os.Stderr
+		if err := child.Start(); err != nil {
+			os.Exit(1)
+		}
+		child.Process.Release()
+		os.Exit(0)
+	case "child":
+		time.Sleep(5 * time.Second)
+		os.Exit(0)
+	}
+}
 
 func canvas(t *testing.T, w, h int, c string) *image.Image {
 	t.Helper()

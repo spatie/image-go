@@ -19,7 +19,7 @@ We highly appreciate you sending us a postcard from your hometown, mentioning wh
 Requires Go 1.27 or newer and [ImageMagick 7](https://imagemagick.org/script/download.php), with `magick` on your PATH.
 
 ```sh
-go get github.com/spatie/image-go@v0.1.0
+go get github.com/spatie/image-go@v0.1.1
 ```
 
 Optional optimization uses [spatie/image-optimizer-go](https://github.com/spatie/image-optimizer-go) and its external optimization tools.
@@ -46,6 +46,8 @@ See the [documentation](https://spatie.be/docs/image-go/v1/introduction).
 ## Testing
 
 ```sh
+go vet ./...
+staticcheck ./...
 go test -race ./...
 ```
 

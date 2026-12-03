@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // Driver executes ImageMagick-compatible arguments without a shell. Input is
@@ -31,6 +32,7 @@ func (d MagickDriver) Execute(ctx context.Context, input []byte, args ...string)
 		binary = "magick"
 	}
 	cmd := exec.CommandContext(ctx, binary, args...)
+	cmd.WaitDelay = time.Second
 	cmd.Stdin = bytes.NewReader(input)
 	var output, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &output, &stderr

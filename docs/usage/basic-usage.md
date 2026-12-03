@@ -28,6 +28,8 @@ photo, err := image.Load(ctx, "example.jpg",
 
 Implement `Driver.Execute(context.Context, []byte, ...string) ([]byte, error)` to replace execution. Input is provided on stdin, output is returned as bytes, and arguments follow ImageMagick syntax. You can embed `MagickDriver` to add logging, limits or sandbox execution. The same driver handles loading, manipulation, text, pixel reads and encoding. No global driver registry is used.
 
+The default driver bounds output-pipe waits to one second after process exit or context cancellation. If a delegate keeps an inherited pipe open, execution returns an error wrapping `exec.ErrWaitDelay` rather than waiting indefinitely. Cancellation stops the direct ImageMagick process, not every descendant it may start. Keep ImageMagick's delegate policy and resource limits appropriate for your inputs.
+
 ## Applying manipulations
 
 Any of the [image manipulations](/docs/image-go/v1/image-manipulations/overview) can be applied to the loaded `Image`. All manipulation methods can be chained:
